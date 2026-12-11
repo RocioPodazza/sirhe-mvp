@@ -4,12 +4,10 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Entity\Post;
 use App\Entity\Interaction;
-use App\Enum\TipoInteraccion;
 use App\Form\PostType;
-use App\Repository\InteractionRepository;
 use App\Repository\PostRepository;
+use App\Form\InteractionType;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\Id;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -108,24 +106,49 @@ final class PostController extends AbstractController
         return new Response('¡Usuario insertado con éxito! Ve a DBeaver y refresca la tabla.');
     }
 
-    #[Route('/post/details/{id}', name: 'postDetails')]
-    public function postDetails(Post $post)
-    {
-        $likes = 0;
-        $dislikes = 0;
-        $comentarios = [];
+    #[Route('/post/details/{id}', name: 'postDetails', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function postDetails(Post $post, Request $request, SluggerInterface $slugger, EntityManagerInterface $entityManager): Response {
+        $interaction = new Interaction();
+        // Arranca con el estado que tiene el caso actualmente
+        $interaction->setEstado($post->getEstado());
 
-        foreach ($post->getInteractions() as $interaction) {
-            if ($interaction->getType() === TipoInteraccion::LIKE) {
-                $likes++;
-            } elseif ($interaction->getType() === TipoInteraccion::DISLIKE) {
-                $dislikes++;
-            } elseif ($interaction->getType() === TipoInteraccion::COMMENT) {
-                $comentarios[] = $interaction;
+        $form = $this->createForm(InteractionType::class, $interaction);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('archivo')->getData();
+
+            if ($file) {
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = $slugger->slug($originalFilename);
+                $newFilename = $safeFilename.'-'.uniqid().'.'.$file->guessExtension();
+
+                try {
+                    $file->move($this->getParameter('files_directory'), $newFilename);
+                } catch (FileException $e) {
+                    throw new \Exception('Hubo un problema al subir el archivo adjunto.');
+                }
+
+                $interaction->setArchivo($newFilename);
             }
+
+            $interaction->setPost($post);
+            $interaction->setUser($this->getUser());
+
+            // Sincronizamos el estado del Caso con el estado de esta nueva interacción
+            $post->setEstado($interaction->getEstado());
+
+            $entityManager->persist($interaction);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('postDetails', ['id' => $post->getId()]);
         }
 
-        return $this->render('post/post-details.html.twig', ['post' => $post, 'likes' => $likes, 'dislikes' => $dislikes, 'comentarios' => $comentarios,]);
+        return $this->render('post/post-details.html.twig', [
+            'post' => $post,
+            'form' => $form->createView(),
+        ]);
     }
 
     #[Route('/post/buscar', name: 'post_buscar', methods: ['GET'])]
@@ -149,62 +172,5 @@ final class PostController extends AbstractController
         }
 
         return $this->json($resultados);
-    }
-
-    #[Route('/post/{id}/react/{type}', name: 'app_post_react', requirements: ['type' => 'like|dislike'], methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
-    public function react(Post $post, string $type, InteractionRepository $interactionRepository, EntityManagerInterface $entityManager): Response {
-        $user = $this->getUser();
-        $newType = TipoInteraccion::from($type);
-        $existingReaction = $interactionRepository->findUserReaction($user, $post);
-
-        if ($existingReaction) {
-            if ($existingReaction->getType() === $newType) {
-                // Si ya lo tocó, lo elimina
-                $entityManager->remove($existingReaction);
-            } else {
-                // Si tenía uno y toca el otro, cambia el tipo
-                $existingReaction->setType($newType);
-            }
-        } else {
-            // Si no había reaccionado, crea una nueva interacción
-            $interaction = new Interaction();
-            $interaction->setUser($user);
-            $interaction->setPost($post);
-            $interaction->setType($newType);
-
-            $entityManager->persist($interaction);
-        }
-
-        $entityManager->flush();
-        return $this->redirectToRoute('postDetails', ['id' => $post->getId()]);
-    }
-
-    #[Route('/post/{id}/comment', name: 'app_post_comment', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
-    public function comment(Post $post, Request $request, EntityManagerInterface $entityManager): Response {
-
-        if (!$this->isCsrfTokenValid('comment' . $post->getId(), $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Token CSRF inválido.');
-        }
-
-        $commentText = trim((string) $request->request->get('comment'));
-        if (empty($commentText)) {
-            $this->addFlash('error', 'El comentario no puede estar vacío.');
-            return $this->redirectToRoute('app_post_show', ['id' => $post->getId()]);
-        }
-
-        $interaction = new Interaction();
-        $interaction->setUser($this->getUser());
-        $interaction->setPost($post);
-        $interaction->setType(TipoInteraccion::COMMENT);
-        $interaction->setComment($commentText);
-
-        $entityManager->persist($interaction);
-        $entityManager->flush();
-
-        $this->addFlash('success', 'Comentario publicado.');
-
-        return $this->redirectToRoute('postDetails', ['id' => $post->getId()]);
     }
 }

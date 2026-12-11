@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\Enum\TipoInteraccion;
+use App\Enum\EstadoCaso;
 use App\Repository\InteractionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,11 +15,17 @@ class Interaction
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(enumType: TipoInteraccion::class)]
-    private ?TipoInteraccion $type = null;
+    #[ORM\Column(length: 255)]
+    private ?string $titulo = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(length: 50, enumType: EstadoCaso::class)]
+    private ?EstadoCaso $estado = null;
+
+    #[ORM\Column(type: Types::TEXT)]
     private ?string $comment = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $archivo = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -42,14 +48,26 @@ class Interaction
         return $this->id;
     }
 
-    public function getType(): ?TipoInteraccion
+    public function getTitulo(): ?string
     {
-        return $this->type;
+        return $this->titulo;
     }
 
-    public function setType(TipoInteraccion $type): static
+    public function setTitulo(string $titulo): static
     {
-        $this->type = $type;
+        $this->titulo = $titulo;
+
+        return $this;
+    }
+
+    public function getEstado(): ?EstadoCaso
+    {
+        return $this->estado;
+    }
+
+    public function setEstado(EstadoCaso $estado): static
+    {
+        $this->estado = $estado;
 
         return $this;
     }
@@ -59,9 +77,21 @@ class Interaction
         return $this->comment;
     }
 
-    public function setComment(?string $comment): static
+    public function setComment(string $comment): static
     {
         $this->comment = $comment;
+
+        return $this;
+    }
+
+    public function getArchivo(): ?string
+    {
+        return $this->archivo;
+    }
+
+    public function setArchivo(?string $archivo): static
+    {
+        $this->archivo = $archivo;
 
         return $this;
     }
