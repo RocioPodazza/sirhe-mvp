@@ -8,33 +8,40 @@
     {# Caja celeste superior: Formulario para publicar - usuarios logueados #}
     <div class="caja-publicar">
         {% if app.user %}
-            <h3 class="caja-publicar-titulo">Publica algo nuevo!</h3>
+            <h3 class="caja-publicar-titulo">Crea un nuevo caso</h3>
             <p class="caja-publicar-subtitulo"></p>
 
             {{ form_start(form, {'attr': {'class': 'formulario-nuevo-post'}}) }}
 
                 {# Título #}
                 <div class="auth-campo">
-                    <label for="{{ form.title.vars.id }}">Título de la publicación</label>
-                    {{ form_widget(form.title, {'attr': {'placeholder': 'Ej: ¿Cómo uso Symfony?'}}) }}
+                    <label for="{{ form.title.vars.id }}">Título del caso</label>
+                    {{ form_widget(form.title, {'attr': {'placeholder': 'Escribí el título del caso...'}}) }}
                     <div class="auth-campo-error">{{ form_errors(form.title) }}</div>
                 </div>
 
                 {# Categoría #}
                 <div class="auth-campo">
-                    <label for="{{ form.type.vars.id }}">Categoría</label>
+                    <label for="{{ form.type.vars.id }}">Causa</label>
                     {{ form_widget(form.type) }}
                     <div class="auth-campo-error">{{ form_errors(form.type) }}</div>
+                </div>
+
+                {# Selector de Agente #}
+                <div class="auth-campo">
+                    <label for="{{ form.agente.vars.id }}">Agente</label>
+                    {{ form_widget(form.agente) }}
+                    <div class="auth-campo-error">{{ form_errors(form.agente) }}</div>
                 </div>
                 
                 {# Descripción #}
                 <div class="auth-campo">
-                    <label for="{{ form.description.vars.id }}">Contenido</label>
-                    {{ form_widget(form.description, {'attr': {'placeholder': 'Escribí acá lo que quieras contar...'}}) }}
+                    <label for="{{ form.description.vars.id }}">Motivo</label>
+                    {{ form_widget(form.description, {'attr': {'placeholder': 'Escribí acá el motivo del caso...'}}) }}
                     <div class="auth-campo-error">{{ form_errors(form.description) }}</div>
                 </div>
 
-                {# Fila inferior: Botón "Subí una foto" a la izquierda + Botón "Publicar" a la derecha #}
+                {# Fila inferior: Botón "Subí una foto" a la izquierda + Botón "Generar" a la derecha #}
                 <div class="form-post-acciones">
                     {% if form.file is defined %}
                         <div class="btn-subir-foto-wrapper">
@@ -55,12 +62,13 @@
                         </div>
                     {% endif %}
 
-                    <button type="submit" class="btn-auth">Publicar</button>
+                    <button type="submit" class="btn-auth">Generar</button>
                 </div>
 
                 {{ form_widget(form._token) }}
             {{ form_end(form, {'render_rest': false}) }}
 
+        {#  #}
         {% else %}
             <a href="{{ path('login') }}" class="btn-publicar-banner">
                 Iniciá sesión para publicar algo nuevo!
@@ -98,6 +106,14 @@
                             <span class="post-categoria">{{ post.type }}</span>
                         {% endif %}
                     </div>
+
+                    {# Datos del Agente vinculado #}
+                    {% if post.agente_nombre is defined and post.agente_nombre %}
+                        <p class="post-agente" style="margin: 4px 0; font-size: 14px;">
+                            Agente: <strong>{{ post.agente_nombre }}</strong>
+                            {% if post.agente_legajo %} (Legajo: {{ post.agente_legajo }}){% endif %}
+                        </p>
+                    {% endif %}
 
                     {# Fecha y autor #}
                     <p class="post-fecha">

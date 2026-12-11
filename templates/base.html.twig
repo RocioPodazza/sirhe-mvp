@@ -21,10 +21,10 @@
                 
                 {# Izquierda: Logo + Título MiForo #}
                 <a href="{{ path('app_post') }}" class="navbar-logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="white" class="bi bi-chat-square-text-fill" viewBox="0 0 16 16">
-                        <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.5a1 1 0 0 0-.8.4l-1.9 2.533a1 1 0 0 1-1.6 0L5.3 12.4a1 1 0 0 0-.8-.4H2a2 2 0 0 1-2-2zm3.5 1a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1z"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16">
+                        <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1z"/>
                     </svg>
-                    <span>MiForo</span>
+                    <span>SIRHE</span>
                 </a>
 
                 {# Derecha: Buscador + Botones de Sesión #}
@@ -44,11 +44,12 @@
 
                     {# Botones dinamicos según sesión de Symfony #}
                     {% if app.user %}
-                        <span class="navbar-usuario"> {{ app.user.userIdentifier }}</span>
+                        <a href="{{ path('app_post') }}" class="btn-foro">Casos</a>
+                        <a href="{{ path('app_agente_index') }}" class="btn-foro">Agentes</a>
+                        <span class="navbar-usuario">{{ app.user.userIdentifier }}</span>
                         <a href="{{ path('logout') }}" class="btn-foro">Salir</a>
                     {% else %}
                         <a href="{{ path('login') }}" class="btn-foro">Iniciar Sesión</a>
-                        <a href="{{ path('userRegistration') }}" class="btn-foro">Registrarse</a>
                     {% endif %}
 
                 </div>

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\PostRepository;
+use App\Enum\EstadoCaso;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -11,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PostRepository::class)]
 class Post
 {
-    const TYPES = ['💻Programacion' => '💻Programacion', '🤣Humor' => '🤣Humor', '🗣️Aporte' => '🗣️Aporte', '🤔Debate' => '🤔Debate', '🎨Arte' => '🎨Arte', '🧪Ciencia' => '🧪Ciencia', '🎵Musica' => '🎵Musica'];
+    const TYPES = ['Tipo Uno' => 'Tipo Uno', 'Tipo Dos' => 'Tipo Dos', 'Tipo Tres' => 'Tipo Tres', 'Tipo Cuatro' => 'Tipo Cuatro', 'Tipo Cinco' => 'Tipo Cinco'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -46,12 +47,19 @@ class Post
     #[ORM\OneToMany(targetEntity: Interaction::class, mappedBy: 'post', orphanRemoval: true)]
     private Collection $interactions;
 
+    #[ORM\ManyToOne(inversedBy: 'agente')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?agente $agente = null;
+
+    #[ORM\Column(length: 50, enumType: EstadoCaso::class, options: ['default' => 'Abierto'])]
+    private ?EstadoCaso $estado = EstadoCaso::ABIERTO;
+
     public function __construct($title = null, $type = null, $description = null, $file = null, $url = null)
     {
         $this->title = $title;
         $this->type = $type;
         $this->description = $description;
-        $this->$file = $file;
+        $this->file = $file;
         $this->creation_date = new \DateTime();
         $this->url = $url;
         $this->interactions = new ArrayCollection();
@@ -172,6 +180,30 @@ class Post
                 $interaction->setPost(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getAgente(): ?agente
+    {
+        return $this->agente;
+    }
+
+    public function setAgente(?agente $agente): static
+    {
+        $this->agente = $agente;
+
+        return $this;
+    }
+
+    public function getEstado(): ?EstadoCaso
+    {
+        return $this->estado;
+    }
+
+    public function setEstado(EstadoCaso $estado): static
+    {
+        $this->estado = $estado;
 
         return $this;
     }

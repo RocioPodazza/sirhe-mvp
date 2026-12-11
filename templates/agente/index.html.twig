@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Agentes - SIRHE{% endblock %}
+
+{% block body %}
+<div class="foro-contenedor">
+
+    {# Caja celeste superior: Formulario para registrar nuevo agente #}
+    <div class="caja-publicar">
+        {% if app.user %}
+            <h3 class="caja-publicar-titulo">Registrar un nuevo agente</h3>
+            <p class="caja-publicar-subtitulo"></p>
+
+            {{ form_start(form, {'attr': {'class': 'formulario-nuevo-post'}}) }}
+
+                {# Nombre completo #}
+                <div class="auth-campo">
+                    <label for="{{ form.nombreCompleto.vars.id }}">Nombre completo</label>
+                    {{ form_widget(form.nombreCompleto, {'attr': {'placeholder': 'Escribí el nombre y apellido del agente...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.nombreCompleto) }}</div>
+                </div>
+
+                {# CUIL #}
+                <div class="auth-campo">
+                    <label for="{{ form.cuil.vars.id }}">CUIL</label>
+                    {{ form_widget(form.cuil, {'attr': {'placeholder': 'Ej: 20123456789'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.cuil) }}</div>
+                </div>
+
+                {# DNI #}
+                <div class="auth-campo">
+                    <label for="{{ form.dni.vars.id }}">DNI</label>
+                    {{ form_widget(form.dni, {'attr': {'placeholder': 'Escribí el número de documento...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.dni) }}</div>
+                </div>
+
+                {# Legajo #}
+                <div class="auth-campo">
+                    <label for="{{ form.legajo.vars.id }}">Legajo</label>
+                    {{ form_widget(form.legajo, {'attr': {'placeholder': 'Escribí el número de legajo...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.legajo) }}</div>
+                </div>
+
+                {# Área #}
+                <div class="auth-campo">
+                    <label for="{{ form.area.vars.id }}">Área</label>
+                    {{ form_widget(form.area, {'attr': {'placeholder': 'Escribí el área o sector...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.area) }}</div>
+                </div>
+
+                {# Observaciones #}
+                <div class="auth-campo">
+                    <label for="{{ form.observaciones.vars.id }}">Observaciones</label>
+                    {{ form_widget(form.observaciones, {'attr': {'placeholder': 'Escribí acá observaciones adicionales...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.observaciones) }}</div>
+                </div>
+
+                {# "Generar" a la derecha #}
+                <div class="form-post-acciones" style="justify-content: flex-end;">
+                    <button type="submit" class="btn-auth">Generar</button>
+                </div>
+
+                {{ form_widget(form._token) }}
+            {{ form_end(form, {'render_rest': false}) }}
+
+        {% endif %}
+    </div>
+
+    {# Listado de tarjetas de agentes #}
+    <div class="lista-posts">
+        {% for agente in agentes %}
+            <article class="post-card">
+                <div class="post-info">
+                    
+                    {# Fila superior: Nombre completo + Área #}
+                    <div class="post-header">
+                        <h2 class="post-titulo">
+                            <a href="{{ path('app_agente_show', {id: agente.id}) }}">
+                                {{ agente.nombreCompleto }}
+                            </a>
+                        </h2>
+
+                        {% if agente.area %}
+                            <span class="post-categoria">{{ agente.area }}</span>
+                        {% endif %}
+                    </div>
+
+                    {# Datos identificatorios #}
+                    <p class="post-agente" style="margin: 4px 0; font-size: 14px;">
+                        Legajo: <strong>{{ agente.legajo ?: '-' }}</strong> ·
+                        DNI: <strong>{{ agente.dni ?: '-' }}</strong> ·
+                        CUIL: <strong>{{ agente.cuil ?: '-' }}</strong>
+                    </p>
+
+                    {# Fecha y usuario creador #}
+                    <p class="post-fecha">
+                        Registrado por <strong>{{ agente.usuarioCreador ? agente.usuarioCreador.userIdentifier : 'Sistema' }}</strong> el {{ agente.creadoEl ? agente.creadoEl|date('d/m/Y') : '' }}
+                    </p>
+
+                    {# Observaciones recortadas #}
+                    {% if agente.observaciones %}
+                        <p class="post-extracto">
+                            {{ agente.observaciones|slice(0, 220) }}{% if agente.observaciones|length > 220 %}...{% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                {# Botón de edición a la derecha #}
+                <div>
+                    <a href="{{ path('app_agente_edit', {id: agente.id}) }}" class="post-categoria" style="text-decoration: none;">
+                        Editar
+                    </a>
+                </div>
+            </article>
+        {% else %}
+            <p class="sin-posts">Todavía no hay agentes registrados. ¡Sé el primero en cargar uno!</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
