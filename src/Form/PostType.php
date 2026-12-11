@@ -22,7 +22,7 @@ class PostType extends AbstractType
             ->add('agente', EntityType::class, ['class' => Agente::class,'choice_label' => function (Agente $agente): string 
                 { return sprintf('%s (Legajo: %s - CUIL: %s)', $agente->getNombreCompleto(), $agente->getLegajo(), $agente->getCuil());},
                 'placeholder' => 'Seleccioná un agente...', 'label' => 'Agente'])
-            ->add('estado', EnumType::class, ['class' => EstadoCaso::class, 'choice_label' => fn (EstadoCaso $estado) => $estado->value, 'label' => 'Nuevo estado del caso',])
+            ->add('estado', EnumType::class, ['class' => EstadoCaso::class, 'choice_label' => fn (EstadoCaso $estado) => $estado->value, 'label' => 'Nuevo estado del caso', 'empty_data' => EstadoCaso::ABIERTO->value])
             ->add('title')
             ->add('type', ChoiceType::class, ['choices' => Post::TYPES])
             ->add('description')

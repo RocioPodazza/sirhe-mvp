@@ -31,8 +31,9 @@
                 <div class="navbar-acciones">
                     
                     {# Buscador con línea blanca inferior #}
+                    {# 
                     <form action="{{ path('app_post') }}" method="get" class="navbar-buscador">
-                        <input type="text" name="q" id="input-buscador" data-url="{{ path('post_buscar') }}" value="{{ app.request.query.get('q') }}" placeholder="Buscar en el foro..." aria-label="Buscar" autocomplete="off">
+                        <input type="text" name="q" id="input-buscador" data-url="{{ path('post_buscar') }}" value="{{ app.request.query.get('q') }}" placeholder="Buscar..." aria-label="Buscar" autocomplete="off">
                         <button type="submit" aria-label="Buscar">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"></circle>
@@ -41,7 +42,8 @@
                         </button>
                         <ul id="lista-sugerencias" class="lista-sugerencias"></ul>
                     </form>
-
+                    #}
+                
                     {# Botones dinamicos según sesión de Symfony #}
                     {% if app.user %}
                         <a href="{{ path('app_post') }}" class="btn-foro">Casos</a>
