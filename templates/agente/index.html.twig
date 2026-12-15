@@ -75,9 +75,9 @@
                     {# Fila superior: Nombre completo + Área #}
                     <div class="post-header">
                         <h2 class="post-titulo">
-                            <a href="{{ path('app_agente_show', {id: agente.id}) }}">
+                            {# <a href="{{ path('app_agente_show', {id: agente.id}) }}"> #}
                                 {{ agente.nombreCompleto }}
-                            </a>
+                            {# </a> #}
                         </h2>
 
                         {% if agente.area %}
@@ -105,12 +105,13 @@
                     {% endif %}
                 </div>
 
-                {# Botón de edición a la derecha #}
+                {# Botón de edición a la derecha 
                 <div>
                     <a href="{{ path('app_agente_edit', {id: agente.id}) }}" class="post-categoria" style="text-decoration: none;">
                         Editar
                     </a>
                 </div>
+                #}
             </article>
         {% else %}
             <p class="sin-posts">Todavía no hay agentes registrados. ¡Sé el primero en cargar uno!</p>

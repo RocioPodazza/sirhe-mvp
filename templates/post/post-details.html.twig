@@ -12,6 +12,11 @@
                 <span class="post-categoria">
                     <span>{{ post.type }}</span>
                 </span>
+                {% if post.estado %}
+                    <span class="post-estado">
+                        <span>{{ post.estado.value }}</span>
+                    </span>
+                {% endif %}
             </div>
 
             <div class="post-fecha">
@@ -31,5 +36,106 @@
 
     <hr class="detalle-separador">
 
+    {# Formulario para registrar un nuevo avance #}
+    <section class="caja-publicar">
+        <h3 class="caja-publicar-titulo">Registrar nuevo avance</h3>
+        
+        {{ form_start(form, {'attr': {'class': 'formulario-nuevo-post'}}) }}
+
+            {# Título del avance #}
+            <div class="auth-campo">
+                <label for="{{ form.titulo.vars.id }}">Título de la entrada</label>
+                {{ form_widget(form.titulo, {'attr': {'placeholder': 'Escribí el título del avance...'}}) }}
+                <div class="auth-campo-error">{{ form_errors(form.titulo) }}</div>
+            </div>
+
+            {# Nuevo estado del caso #}
+            <div class="auth-campo">
+                <label for="{{ form.estado.vars.id }}">Actualizar estado del caso</label>
+                {{ form_widget(form.estado) }}
+                <div class="auth-campo-error">{{ form_errors(form.estado) }}</div>
+            </div>
+
+            {# Descripción del avance #}
+            <div class="auth-campo">
+                <label for="{{ form.comment.vars.id }}">Descripción del avance</label>
+                {{ form_widget(form.comment, {'attr': {'placeholder': 'Detallá el avance realizado...'}}) }}
+                <div class="auth-campo-error">{{ form_errors(form.comment) }}</div>
+            </div>
+
+            {# Fila inferior: Botón archivo a la izquierda + Botón Guardar a la derecha #}
+            <div class="form-post-acciones">
+                <div class="btn-subir-foto-wrapper">
+                    <label for="{{ form.archivo.vars.id }}" class="btn-subir-foto">
+                        Adjuntar archivo
+                    </label>
+
+                    <span id="nombre-archivo-avance" class="nombre-archivo-seleccionado"></span>
+
+                    {{ form_widget(form.archivo, {
+                        'attr': {
+                            'class': 'input-file-oculto',
+                            'onchange': 'mostrarNombreArchivo(this)'
+                        }
+                    }) }}
+                    <div class="auth-campo-error">{{ form_errors(form.archivo) }}</div>
+                </div>
+
+                <button type="submit" class="btn-auth">Guardar</button>
+            </div>
+
+            {{ form_widget(form._token) }}
+        {{ form_end(form, {'render_rest': false}) }}
+    </section>
+
+    {# Historial de avances #}
+    <section>
+        <h2 class="detalle-titulo">Historial de avances</h2>
+
+        <div class="lista-avances">
+            {% for interaction in post.interactions %}
+                <div class="tarjeta-comentario">
+                    <div class="comentario-header">
+                        <div>
+                            <h3 class="comentario-titulo">{{ interaction.titulo }}</h3>
+                            <span class="post-estado" style="margin-top: 4px;">
+                                {{ interaction.estado.value }}
+                            </span>
+                        </div>
+                        <div class="comentario-meta">
+                            <span>{{ interaction.user.email }}</span>
+                            <span>{{ interaction.createdAt|date('d/m/Y H:i') }}</span>
+                        </div>
+                    </div>
+
+                    <p class="avance-descripcion">{{ interaction.comment }}</p>
+
+                    {% if interaction.archivo %}
+                        <a href="{{ asset('uploads/files/' ~ interaction.archivo) }}" target="_blank" class="btn-archivo-adjunto">
+                            Ver archivo adjunto
+                        </a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="sin-posts">Aún no hay avances registrados en este caso.</p>
+            {% endfor %}
+        </div>
+    </section>
+
 </article>
+
+<script>
+    function mostrarNombreArchivo(input) {
+        const spanNombre = document.getElementById('nombre-archivo-avance');
+        if (input.files && input.files[0]) {
+            let nombre = input.files[0].name;
+            if (nombre.length > 25) {
+                nombre = nombre.substring(0, 22) + '...';
+            }
+            spanNombre.textContent = nombre;
+        } else {
+            spanNombre.textContent = '';
+        }
+    }
+</script>
 {% endblock %}

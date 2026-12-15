@@ -44,6 +44,7 @@ class Post
     /**
      * @var Collection<int, Interaction>
      */
+    #[ORM\OrderBy(['createdAt' => 'DESC'])]
     #[ORM\OneToMany(targetEntity: Interaction::class, mappedBy: 'post', orphanRemoval: true)]
     private Collection $interactions;
 

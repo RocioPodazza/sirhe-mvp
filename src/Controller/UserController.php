@@ -29,7 +29,7 @@ final class UserController extends AbstractController
             $hashedPassword = $passwordHasher->hashPassword($user, $plaintextPassword);
             $user->setPassword($hashedPassword);
             
-            $user->setRoles(['ROLE_USER']);
+            $user->setRoles(['ROLE_ADMIN']);
             $this->en->persist($user);
             $this->en->flush();
             return $this->redirectToRoute('userRegistration');

@@ -720,3 +720,77 @@ main {
     color: var(--color-texto-suave);
     font-size: 12px;
 }
+
+/* =========================================
+   8. ESTADOS Y AVANCES DE TICKETS
+   ========================================= */
+.post-estado {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--color-celeste);
+    color: var(--color-primario-hover);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.form-comentario select,
+.form-comentario input[type="file"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid var(--color-borde);
+    border-radius: 5px;
+    font-family: var(--fuente-principal);
+    font-size: 14px;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-comentario select:focus {
+    border-color: var(--color-primario-claro);
+}
+
+.form-comentario label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--color-texto);
+}
+
+.lista-avances {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.avance-descripcion {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-texto);
+    margin-bottom: 10px;
+}
+
+.btn-archivo-adjunto {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background-color: #f8fafc;
+    border: 1px solid var(--color-primario);
+    border-radius: 5px;
+    color: var(--color-primario);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-archivo-adjunto:hover {
+    background-color: var(--color-primario);
+    color: #ffffff;
+}
